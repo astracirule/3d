@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<title>A1 drukas pašizmaksa</title>
+<meta name="claude:search" content="3D drukas pašizmaksas kalkulators Bambu Lab A1 printerim. Lietotājs ievada drukas laiku un materiālu gramos un uzreiz redz materiāla, elektrības, nolietojuma un neizdevušos izdruku izmaksas eiro. Balta lapa ar dzeltenu rezultāta laukumu. 3D print cost calculator in Latvian.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f2f4f5);--mut:light-dark(#55606a,#a6b0b8);--field:light-dark(#f0f2f3,#1e252b);--line:light-dark(#7d8790,#75818b);--err:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1080px;margin:auto;padding:40px 20px 56px}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.08;letter-spacing:-.025em;margin:0 0 8px;font-weight:800}
+h2{font-size:21px;line-height:1.2;margin:0;font-weight:700}
+p{margin:0}
+.mut{color:var(--mut);max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;margin-top:32px}
+label{display:block;font-weight:600;margin-bottom:6px}
+.f{display:flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:8px;padding-right:14px;color:var(--mut)}
+.f:focus-within{outline:3px solid light-dark(#101418,#ffd84a);outline-offset:2px}
+.f:has([aria-invalid=true]){border-color:var(--err);box-shadow:0 0 0 1px var(--err)}
+input{flex:1;width:100%;min-height:46px;border:0;background:none;color:var(--ink);font:600 17px Manrope,system-ui,sans-serif;padding:8px 14px;outline:0}
+.f span{white-space:nowrap;font-size:15px}
+.big input{min-height:64px;font-size:28px;font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend{font-weight:600;padding:0;margin-bottom:6px}
+.hint{color:var(--mut);font-size:14px;margin-top:8px}
+.err{color:var(--err);font-weight:600;min-height:24px;margin-top:8px}
+.res{background:#ffd84a;color:#101418;border-radius:12px;padding:26px 24px}
+.sum{font-size:clamp(56px,11vw,88px);font-weight:800;letter-spacing:-.045em;line-height:1.05;margin:4px 0 18px;white-space:nowrap}
+.bar{display:flex;gap:2px;height:20px;margin-bottom:12px}
+.bar i{flex:0 1 auto}
+.m{background:#101418}.e{background:#c2410c}.w{background:#fff}.x{background:#2563a8}
+dl{margin:0}
+dl div{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:9px 0}
+dl b{width:14px;height:14px;border:1px solid #101418}
+dt{font-weight:700}dd{margin:0;font-weight:700}
+dd.c{grid-column:2/4;font-weight:400;font-size:14px}
+.set{margin-top:48px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;margin-bottom:16px}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);font:600 15px Manrope,system-ui,sans-serif;cursor:pointer}
+button:hover{background:var(--field)}button:focus-visible{outline:3px solid light-dark(#101418,#ffd84a);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px 20px}
+@media(min-width:760px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px}.res{padding:32px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Cik maksā šī izdruka?</h1>
+<p class="mut">Pašizmaksas kalkulators Bambu Lab A1 printerim: materiāls, elektrība, printera nolietojums un neizdevušās izdrukas.</p>
+
+<div class="top">
+<section aria-label="Izdrukas dati">
+<fieldset class="big"><legend>Drukas laiks</legend>
+<div class="two">
+<div class="f"><input id="h" inputmode="decimal" autocomplete="off" aria-label="Stundas"><span>h</span></div>
+<div class="f"><input id="min" inputmode="decimal" autocomplete="off" aria-label="Minūtes"><span>min</span></div>
+</div></fieldset>
+<div class="big"><label for="g">Izlietotais materiāls</label>
+<div class="f"><input id="g" inputmode="decimal" autocomplete="off"><span>g</span></div></div>
+<p class="hint">Abus skaitļus pēc modeļa sagriešanas (Slice) parāda Bambu Studio.</p>
+<p class="err" id="err" role="alert"></p>
+</section>
+
+<section class="res" aria-labelledby="rt">
+<h2 id="rt">Pašizmaksa</h2>
+<p class="sum" id="sum" aria-live="polite">–</p>
+<div class="bar" aria-hidden="true"><i class="m" id="bm"></i><i class="e" id="be"></i><i class="w" id="bw"></i><i class="x" id="bx"></i></div>
+<dl>
+<div><b class="m"></b><dt>Materiāls</dt><dd id="vm"></dd><dd class="c" id="cm"></dd></div>
+<div><b class="e"></b><dt>Elektrība</dt><dd id="ve"></dd><dd class="c" id="ce"></dd></div>
+<div><b class="w"></b><dt>Nolietojums</dt><dd id="vw"></dd><dd class="c" id="cw"></dd></div>
+<div><b class="x"></b><dt>Neizdevušās izdrukas</dt><dd id="vx"></dd><dd class="c" id="cx"></dd></div>
+</dl>
+</section>
+</div>
+
+<section class="set">
+<div class="head"><h2>Aprēķina pieņēmumi</h2><button id="reset" type="button">Atjaunot sākuma vērtības</button></div>
+<div class="grid">
+<div><label for="kg">Materiāla cena</label><div class="f"><input id="kg" inputmode="decimal" autocomplete="off"><span>€/kg</span></div></div>
+<div><label for="kwh">Elektrības cena</label><div class="f"><input id="kwh" inputmode="decimal" autocomplete="off"><span>€/kWh</span></div><p class="hint">Aptuvena vērtība. Ieraksti savu cenu no rēķina, kopā ar sadali un PVN.</p></div>
+<div><label for="wt">Vidējā jauda</label><div class="f"><input id="wt" inputmode="decimal" autocomplete="off"><span>W</span></div><p class="hint">95 W ir orientējoša vidējā jauda, drukājot PLA. PETG un ABS patērē vairāk.</p></div>
+<div><label for="pr">Printera cena</label><div class="f"><input id="pr" inputmode="decimal" autocomplete="off"><span>€</span></div><p class="hint">Ieraksti, cik samaksāji. Vari pieskaitīt arī sprauslas un citas rezerves daļas.</p></div>
+<div><label for="life">Printera kalpošanas laiks</label><div class="f"><input id="life" inputmode="decimal" autocomplete="off"><span>drukas h</span></div><p class="hint">Pieņēmums: pēc tik stundām printera vērtība ir pilnībā norakstīta.</p></div>
+<div><label for="fail">Neizdevušās izdrukas</label><div class="f"><input id="fail" inputmode="decimal" autocomplete="off"><span>%</span></div><p class="hint">Cik no 100 izdrukām neizdodas. Pieņemts, ka brāķis izmaksā tikpat, cik pilna izdruka.</p></div>
+</div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i), KEY='a1-pasizmaksa';
+const settings={kg:'15',kwh:'0,25',wt:'95',pr:'319',life:'4000',fail:'5'};
+const defaults={h:'3',min:'20',g:'45',...settings}, ids=Object.keys(defaults);
+// Latviešu pieraksts: decimālkomats, tūkstoši ar atstarpi
+const fmt=(n,min,max=min)=>{let [a,b='']=n.toFixed(max).split('.');while(b.length>min&&b.endsWith('0'))b=b.slice(0,-1);return a.replace(/\B(?=(\d{3})+$)/g,'\u00a0')+(b?','+b:'')};
+const num=i=>{const s=$(i).value.replace(/\s/g,'').replace(',','.');return s===''?0:/^(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
+const state=()=>Object.fromEntries(ids.map(i=>[i,$(i).value]));
+
+function calc(){
+  const v={};let bad=false;
+  for(const i of ids){v[i]=num(i);const x=!Number.isFinite(v[i])||(i==='life'&&v[i]<=0)||(i==='fail'&&v[i]>=100);$(i).setAttribute('aria-invalid',x);bad=bad||x}
+  $('err').textContent=!bad?'':ids.some(i=>Number.isNaN(v[i]))?'Atzīmētajā laukā ieraksti skaitli, piemēram, 12,5.':v.life<=0?'Kalpošanas laikam jābūt lielākam par 0.':'Neizdevušos izdruku procentam jābūt mazākam par 100.';
+  const t=v.h+v.min/60;
+  const c={m:v.g/1000*v.kg,e:t*v.wt/1000*v.kwh,w:t*v.pr/v.life};
+  const base=c.m+c.e+c.w;
+  // Lai iegūtu vienu labu izdruku, vidēji jādrukā 1/(1-p) reizes
+  c.x=base*v.fail/(100-v.fail);
+  const sum=base+c.x;
+  $('sum').textContent=bad?'–':fmt(sum+1e-9,2)+'\u00a0€';
+  for(const k of 'mewx'){
+    $('v'+k).textContent=bad?'–':fmt(c[k],3)+'\u00a0€';
+    $('b'+k).style.width=!bad&&sum>0?c[k]/sum*100+'%':'0';
+  }
+  $('cm').textContent=bad?'':`${fmt(v.g,0,2)} g × ${fmt(v.kg,0,2)} €/kg`;
+  $('ce').textContent=bad?'':`${fmt(t*v.wt/1000,2,3)} kWh × ${fmt(v.kwh,2,4)} €/kWh`;
+  $('cx').textContent=bad?'':`${fmt(base,3)} € × ${fmt(v.fail,0,2)} / ${fmt(100-v.fail,0,2)}`;
+  $('cw').textContent=bad?'':`${fmt(t,0,2)} h × ${fmt(v.pr/v.life,3)} €/h`;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}}
+function start(d){
+  let s={};try{s=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+  const all={...defaults,...s,...d};
+  for(const i of ids)$(i).value=String(all[i]);
+  calc();
+}
+for(const i of ids)$(i).addEventListener('input',()=>{calc();save()});
+$('reset').addEventListener('click',()=>{for(const i in settings)$(i).value=settings[i];calc();save()});
+start({});
+const hot=window.claude?.hot;
+hot?.snapshot?.(state);
+hot?.ready?.(d=>start(d??{}));
+}
+</script>
+</body>
+</html>
